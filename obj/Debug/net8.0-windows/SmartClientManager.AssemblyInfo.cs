@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SmartClientManager")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8f29fc9589a5e3d6ed8750e88f054816a61cbd4a")]
 [assembly: System.Reflection.AssemblyProductAttribute("SmartClientManager")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SmartClientManager")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
