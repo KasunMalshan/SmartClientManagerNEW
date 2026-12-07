@@ -203,11 +203,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManager\\SmartClientManager.csproj",
+      "projectUniqueName": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManagerNEW\\SmartClientManager.csproj",
       "projectName": "SmartClientManager",
-      "projectPath": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManager\\SmartClientManager.csproj",
+      "projectPath": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManagerNEW\\SmartClientManager.csproj",
       "packagesPath": "C:\\Users\\kasun\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManager\\obj\\",
+      "outputPath": "C:\\Users\\kasun\\Downloads\\SmartClientManager2\\SmartClientManagerNEW\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\kasun\\AppData\\Roaming\\NuGet\\NuGet.Config"
