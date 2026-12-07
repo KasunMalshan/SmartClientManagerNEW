@@ -17,7 +17,6 @@ namespace SmartClientManager.Forms
         private readonly AuthenticationService _authService;
         private readonly ClientService _clientService;
         private readonly FileService _fileService;
-        private readonly PrintHelper _printHelper = new PrintHelper();
 
         public bool LoggedOut { get; private set; }
 
@@ -32,7 +31,7 @@ namespace SmartClientManager.Forms
         private Button btnNavDashboard = null!;
         private Button btnNavRegister = null!;
         private Button btnNavClients = null!;
-        private Button btnNavPrint = null!;
+        private Button btnNavShare = null!;
         private Button btnNavImportExport = null!;
         private Button btnLogout = null!;
 
@@ -42,6 +41,7 @@ namespace SmartClientManager.Forms
         private Panel cardRole = null!;
         private Panel cardCategories = null!;
         private ClientListForm? clientListView;
+        private ShareRecordsForm? shareRecordsView;
         private ImportExportForm? importExportView;
 
         public DashboardForm(AuthenticationService authService,
@@ -102,8 +102,8 @@ namespace SmartClientManager.Forms
             btnNavClients = MakeNavButton("Manage Clients");
             btnNavClients.Click += (s, e) => ShowClientListView();
 
-            btnNavPrint = MakeNavButton("Print Records");
-            btnNavPrint.Click += BtnNavPrint_Click;
+            btnNavShare = MakeNavButton("Share Records");
+            btnNavShare.Click += (s, e) => ShowShareRecordsView();
 
             btnNavImportExport = MakeNavButton("Import / Export");
             btnNavImportExport.Click += (s, e) => ShowImportExportView();
@@ -143,7 +143,7 @@ namespace SmartClientManager.Forms
             };
             // Last added Dock.Top control is placed at the top.
             navHost.Controls.Add(btnNavImportExport);
-            navHost.Controls.Add(btnNavPrint);
+            navHost.Controls.Add(btnNavShare);
             navHost.Controls.Add(btnNavClients);
             navHost.Controls.Add(btnNavRegister);
             navHost.Controls.Add(btnNavDashboard);
@@ -256,7 +256,7 @@ namespace SmartClientManager.Forms
 
         private void HighlightNavButton(Button active)
         {
-            Button[] all = { btnNavDashboard, btnNavRegister, btnNavClients, btnNavPrint, btnNavImportExport };
+            Button[] all = { btnNavDashboard, btnNavRegister, btnNavClients, btnNavShare, btnNavImportExport };
             foreach (Button b in all)
             {
                 b.BackColor = (b == active)
@@ -442,6 +442,7 @@ namespace SmartClientManager.Forms
             var result = _clientService.SyncFromDatabase();
             RefreshHomeStats();
             clientListView?.RefreshData();
+            shareRecordsView?.RefreshData();
 
             MessageBox.Show(result.Message,
                 result.Success ? "MySQL Synced" : "MySQL Connection Failed",
@@ -466,6 +467,7 @@ namespace SmartClientManager.Forms
             {
                 RefreshHomeStats();
                 clientListView?.RefreshData();
+                shareRecordsView?.RefreshData();
             }
         }
 
@@ -482,7 +484,11 @@ namespace SmartClientManager.Forms
                     FormBorderStyle = FormBorderStyle.None,
                     Dock = DockStyle.Fill
                 };
-                clientListView.ClientsChanged += (s, e) => RefreshHomeStats();
+                clientListView.ClientsChanged += (s, e) =>
+                {
+                    RefreshHomeStats();
+                    shareRecordsView?.RefreshData();
+                };
             }
 
             clientListView.ApplyRolePermissions();
@@ -517,6 +523,7 @@ namespace SmartClientManager.Forms
                 {
                     RefreshHomeStats();
                     clientListView?.RefreshData();
+                    shareRecordsView?.RefreshData();
                 };
             }
 
@@ -525,26 +532,33 @@ namespace SmartClientManager.Forms
             importExportView.Show();
         }
 
-        private void BtnNavPrint_Click(object? sender, EventArgs e)
+        private void ShowShareRecordsView()
         {
-            if (!_authService.CanPrintRecords()) return;
-
-            using PrintOptionsForm options = new PrintOptionsForm();
-            if (options.ShowDialog(this) != DialogResult.OK)
+            if (!_authService.CanPrintRecords())
+            {
+                MessageBox.Show("Access denied: you do not have permission to share or print records.",
+                    "Permission Denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
+            }
 
-            if (options.Choice == PrintOptionsForm.PrintChoice.Pdf)
+            lblPageTitle.Text = "Share Records";
+            HighlightNavButton(btnNavShare);
+
+            if (shareRecordsView == null)
             {
-                _printHelper.ExportToPdf(_clientService.GetClientsSortedByName(), true, this);
+                shareRecordsView = new ShareRecordsForm(_clientService, _authService)
+                {
+                    TopLevel = false,
+                    FormBorderStyle = FormBorderStyle.None,
+                    Dock = DockStyle.Fill
+                };
             }
-            else if (options.Choice == PrintOptionsForm.PrintChoice.Ordered)
-            {
-                _printHelper.ShowPrintPreview(_clientService.GetClientsSortedByName(), true, this);
-            }
-            else
-            {
-                _printHelper.ShowPrintPreview(_clientService.GetAllClients(), false, this);
-            }
+
+            shareRecordsView.RefreshData();
+
+            contentPanel.Controls.Clear();
+            contentPanel.Controls.Add(shareRecordsView);
+            shareRecordsView.Show();
         }
     }
 }

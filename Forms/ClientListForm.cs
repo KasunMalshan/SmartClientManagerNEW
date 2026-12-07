@@ -263,19 +263,30 @@ namespace SmartClientManager.Forms
 
         private void RefreshGrid(List<Client> clients)
         {
-            dgvClients.DataSource = null;
-            dgvClients.DataSource = clients;
+            // Temporarily disable Fill mode while setting MinimumWidth so DataGridView
+            // does not trigger uninitialized fill-column thickness logic before handle creation.
+            dgvClients.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+            try
+            {
+                dgvClients.DataSource = null;
+                dgvClients.DataSource = clients;
 
-            if (dgvClients.Columns.Contains("RegisteredDate"))
-                dgvClients.Columns["RegisteredDate"].DefaultCellStyle.Format = "yyyy-MM-dd HH:mm";
+                DataGridViewColumn? registeredColumn = dgvClients.Columns["RegisteredDate"];
+                if (registeredColumn != null)
+                    registeredColumn.DefaultCellStyle.Format = "yyyy-MM-dd HH:mm";
 
-            SetColumnFloor("ClientId", 90);
-            SetColumnFloor("Name", 140);
-            SetColumnFloor("Address", 160);
-            SetColumnFloor("Phone", 120);
-            SetColumnFloor("Email", 160);
-            SetColumnFloor("Category", 110);
-            SetColumnFloor("RegisteredDate", 140);
+                SetColumnFloor("ClientId", 90);
+                SetColumnFloor("Name", 140);
+                SetColumnFloor("Address", 160);
+                SetColumnFloor("Phone", 120);
+                SetColumnFloor("Email", 160);
+                SetColumnFloor("Category", 110);
+                SetColumnFloor("RegisteredDate", 140);
+            }
+            finally
+            {
+                dgvClients.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            }
 
             lblCount.Text = $"Showing {clients.Count} client(s)";
         }
@@ -291,8 +302,9 @@ namespace SmartClientManager.Forms
 
         private void SetColumnFloor(string columnName, int minimumWidth)
         {
-            if (!dgvClients.Columns.Contains(columnName)) return;
-            dgvClients.Columns[columnName].MinimumWidth = minimumWidth;
+            DataGridViewColumn? column = dgvClients.Columns[columnName];
+            if (column == null) return;
+            column.MinimumWidth = minimumWidth;
         }
 
         private void BtnSearch_Click(object? sender, EventArgs e)
